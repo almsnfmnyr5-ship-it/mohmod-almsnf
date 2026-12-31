@@ -1,0 +1,675 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <title data-network-name>نظام إدارة التسقية والمشروع</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+  <meta name="theme-color" content="#0f172a">
+  <meta name="description" content="نظام إدارة التسقية والمشروع يعمل محلياً دون اتصال بالإنترنت">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/icon-512.png">
+<link rel="stylesheet" href="styles.css">
+
+</head>
+<body translate="no">
+  <div id="toastContainer" class="toast-container no-print"></div>
+  <div class="t-bar no-print" id="mainTopBar">
+    <div class="t-icons" id="topLeftIcons">
+      <button class="ibtn" id="settingsTopBtn" onclick="goSch('settingsScreen')" title="الإعدادات">⚙️</button>
+      <button class="ibtn" id="homeTopBtn" onclick="goSch('homeScreen')" title="الرئيسية">🏠</button>
+    </div>
+    <div class="p-title"><span id="hdrTtl">شركاء المشروع</span></div>
+    <div class="t-icons">
+      <button class="ibtn" id="staffBtn" type="button" title="أجرة المدير والعامل" aria-label="أجرة المدير والعامل">👷</button>
+      <button class="ibtn" id="menuBtn" onclick="togDrw()" title="القائمة">☰</button>
+    </div>
+  </div>
+  <div class="d-overlay no-print" id="drwOv" onclick="togDrw()"></div>
+  <div class="drawer no-print" id="drw">
+    <div class="d-hdr">
+      <span style="font-size:34px;margin-bottom:6px;display:block;">🚜</span>
+      <h2 id="dProj" style="font-size:16px;font-weight:800;">الشركاء</h2>
+      <p id="dOwn" style="font-size:11px;opacity:0.9;">نظام</p>
+      <p id="dUserRole" style="font-size:11px;margin-top:6px;font-weight:700;background:rgba(0,0,0,0.25);padding:3px 10px;border-radius:8px;display:inline-block;"></p>
+    </div>
+    <div class="d-menu" id="managerDrawerMenu">
+      <div class="m-item" style="background:#5b21b6;" onclick="goSch('homeScreen')"><span>الرئيسية</span><span>🏠</span></div>
+      <div class="m-item" style="background:#16a34a;" onclick="goSch('partnersScreen')"><span>شركاء المشروع</span><span>🤝</span></div>
+      <div class="m-item" style="background:#0284c7;" onclick="goSch('addClientScreen')"><span>إضافة عميل / شريك</span><span>➕</span></div>
+      <div class="m-item" style="background:#ea580c;" onclick="goSch('addIrrigationScreen')"><span>تسقية جديدة</span><span>💧</span></div>
+      <div class="m-item" style="background:#dc2626;" onclick="goSch('expensesScreen')"><span>خرج المشروع</span><span>💸</span></div>
+      <div class="m-item" style="background:#475569;" onclick="goSch('settingsScreen')"><span>الإعدادات</span><span>⚙️</span></div>
+      <div class="m-item" style="background:#0f172a;" onclick="logoutUser()"><span>تسجيل الخروج</span><span>🚪</span></div>
+    </div>
+  </div>
+  <div id="loginScreen" class="screen">
+    <div class="login-wrap">
+      <div class="login-card">
+        <div class="login-brand">
+          <div class="login-brand-icon">💧</div>
+          <h2 id="loginProjTitle" style="font-size:18px;font-weight:800;color:var(--p-hdr);">نظام إدارة التسقية</h2>
+          <p style="font-size:12px;color:var(--muted);margin-top:4px;">أدخل كلمة مرور البرنامج للمتابعة</p>
+        </div>
+        <form id="loginForm" onsubmit="handleLoginSubmit(event)">
+          <div class="i-grp" style="margin-bottom:14px;">
+            <label style="text-align:right;font-size:12px;color:var(--txt);">كلمة المرور</label>
+            <input type="password" id="loginPass" inputmode="numeric" pattern="[0-9]*" placeholder="أدخل كلمة المرور" oninput="enforceNumericOnly(this)" required style="padding:10px 12px;font-size:14px;">
+          </div>
+          <div id="loginErrorMsg" style="display:none;background:#fef2f2;border:1px solid #fecaca;color:#b91c1c;border-radius:10px;padding:8px 10px;font-size:12px;font-weight:700;margin-bottom:12px;text-align:center;"></div>
+          <button type="submit" class="btn b-prim" style="padding:11px;font-size:14px;border-radius:12px;">🔐 تسجيل الدخول</button>
+          <button type="button" id="biometricLoginBtn" onclick="loginWithBiometric()" class="btn b-succ" style="display:none;padding:11px;font-size:14px;border-radius:12px;margin-top:9px;">👆 تسجيل الدخول بالبصمة</button>
+          <div id="biometricAutoHint" style="display:none;margin-top:8px;padding:9px 11px;border-radius:10px;background:#eff6ff;color:#1d4ed8;font-size:11px;font-weight:700;text-align:center;line-height:1.6;">جارٍ فتح نافذة التحقق بالبصمة…</div>
+          <button type="button" onclick="recoverAppPassword()" style="display:block;width:100%;margin-top:10px;border:0;background:transparent;color:var(--p-hdr);font-size:12px;font-weight:800;text-decoration:underline;cursor:pointer;">هل نسيت كلمة المرور؟</button>
+        </form>
+        <div style="margin-top:14px;padding-top:12px;border-top:1px dashed var(--border);font-size:11px;color:var(--muted);text-align:center;line-height:1.6;">
+          يتم حفظ بيانات دخولك محلياً على هذا الجهاز للدخول التلقائي في المرات القادمة.
+        </div>
+      </div>
+    </div>
+  </div>
+<div class="modal no-print" id="clntFormModal" style="padding:8px;">
+  <div class="m-cnt" dir="rtl" style="overflow-y:auto;padding:12px 8px;">
+    <div class="compact-form-card">
+        <input type="hidden" id="clntId">
+        <div class="compact-pair" style="grid-template-columns:3fr 1fr;">
+          <div class="prt-ac">
+            <input type="text" id="clntNam" class="compact-inp" placeholder="الاسم (اكتب للبحث)" autocomplete="off" style="width:100%;min-width:0;text-align:center;">
+            <div id="clntSug" class="prt-sug" hidden></div>
+          </div>
+          <select id="clntTyp" class="compact-sel" onchange="togClntTyp()" style="flex:1;text-align:center;">
+            <option value="client">رعوي</option>
+            <option value="partner">شريك</option>
+          </select>
+        </div>
+        <div class="compact-row" id="clntGrp" style="display:none;">
+          <input type="number" class="compact-inp" style="text-align:center;" id="clntPct" placeholder="نسبة الشريك(%)" step="0.01">
+        </div>
+        <div class="compact-pair">
+          <div class="compact-mini-combo">
+            <input type="tel" id="clntPhn" class="compact-inp" placeholder="الهاتف (اختياري)" maxlength="9" oninput="enforceNumericOnly(this)" style="text-align:center;">
+            <button type="button" class="compact-icon-btn" style="display:flex;align-items:center;cursor:pointer;border:none;background:transparent;" title="استيراد من جهات الاتصال" aria-label="استيراد من جهات الاتصال" onclick="pickContactPhone('clntPhn')">📇</button>
+          </div>
+          <div class="compact-mini-combo">
+            <input type="number" id="clntPrevMoney" class="compact-inp" placeholder="سابق فلوس" step="any" style="flex:1.5;text-align:center;">
+            <select id="clntPrevMoneyDir" class="compact-sel" style="flex:1;text-align:center;">
+              <option value="against">عليه</option>
+              <option value="for">له</option>
+            </select>
+          </div>
+        </div>
+        <div class="compact-pair">
+          <div class="compact-dsl-bar diesel-feature" style="margin-bottom:0;">
+            <label for="clntDsl">ديزل/ساعة</label>
+            <input type="number" id="clntDsl" placeholder="5.5" step="0.1" oninput="this.value=forceEnglishNumbers(this.value)" style="text-align:center;">
+          </div>
+          <div class="compact-mini-combo diesel-feature">
+            <input type="number" id="clntPrevDiesel" class="compact-inp" placeholder="سابق ديزل" step="0.01" style="flex:1.5;text-align:center;">
+            <select id="clntPrevDieselDir" class="compact-sel" style="flex:1;text-align:center;">
+              <option value="against">عليه</option>
+              <option value="for">له</option>
+            </select>
+          </div>
+        </div>
+        <div class="grid-2" style="gap:5px;margin-bottom:5px;padding:6px 0;border-top:1px solid #000;border-bottom:1px solid #000;">
+          <button class="btn b-info compact-action-btn" onclick="svClnt()">💾 حفظ</button>
+          <button class="b-canc compact-action-btn" onclick="clsClntForm()">إلغاء</button>
+        </div>
+    </div>
+  </div>
+</div>
+<div class="modal no-print" id="cModal" onclick="clsMod(event)">
+    <div class="m-cnt">
+      <div style="font-weight:800;text-align:center;margin-bottom:8px;color:#0f172a;font-size:15px;">اختر العميل / الشريك</div>
+      <div class="i-grp" style="margin-bottom:4px;">
+        <input type="text" id="mSrch" placeholder="بحث بالاسم أو الهاتف..." oninput="fltrMod()" style="border-radius:10px;background:#f8fafc;">
+      </div>
+      <div class="r-list" id="mList"></div>
+    </div>
+  </div>
+  <div class="modal no-print" id="irrActionModal" onclick="if(event.target.id==='irrActionModal') this.classList.remove('active')">
+    <div class="m-cnt" style="max-width:340px; text-align:center;">
+      <div style="font-weight:800; font-size:15px; color:var(--p-hdr); margin-bottom:4px;" id="irrActionTitle">خيارات عملية السقو</div>
+      <div style="font-size:11.5px; color:var(--muted); margin-bottom:14px;" id="irrActionSub"></div>
+      <div style="display:flex; flex-direction:column; gap:8px;">
+        <button class="btn b-prim" onclick="handleIrrActionSend()">📤 إرسال للعميل</button>
+        <button class="btn b-info" onclick="handleIrrActionEdit()">✏️ تعديل العملية</button>
+        <button class="btn b-dang" onclick="handleIrrActionDelete()">🗑️ حذف العملية</button>
+        <button class="b-canc" onclick="document.getElementById('irrActionModal').classList.remove('active')">إغلاق</button>
+      </div>
+    </div>
+  </div>
+  <div class="modal no-print" id="irrSuccessModal">
+    <div class="m-cnt" style="background:#ffffff; max-width:380px; text-align:right;">
+      <div style="font-weight:800; font-size:16px; color:var(--p-hdr); text-align:center; margin-bottom:12px; border-bottom:2px solid var(--p-lite); padding-bottom:6px;">✨ تفاصيل عملية السقو</div>
+      <div id="irrModalBody" style="font-size:12px; display:flex; flex-direction:column; gap:6px; margin-bottom:15px; color:var(--txt);"></div>
+      <div style="display:flex; flex-direction:column; gap:6px;">
+        <button class="btn b-succ" onclick="triggerAndroidPrint()" style="font-size:12px; padding:8px;">🖨️ طباعة الفاتورة</button>
+        <button class="btn" style="background:#25D366; color:#fff; font-size:12px; padding:8px;" onclick="shareInvoiceWhatsApp()">💬 مشاركة واتساب</button>
+        <button class="btn b-info" onclick="sendInvoiceSMS()" style="font-size:12px; padding:8px;">📱 إرسال رسالة SMS</button>
+        <button class="b-canc" onclick="document.getElementById('irrSuccessModal').classList.remove('active')" style="padding:8px;">إغلاق</button>
+      </div>
+    </div>
+  </div>
+  <div id="paySuccessModal" class="modal">
+    <div class="m-cnt" style="max-width: 400px; padding: 15px; border-radius: 14px; background: #fff;">
+      <h3 style="margin-top: 0; color: var(--p-hdr); font-size: 16px; text-align:center;">✅ تم حفظ العملية بنجاح</h3>
+      <div id="payModalBody" style="margin: 10px 0;"></div>
+      <div style="display: flex; gap: 8px; margin-top: 12px;">
+        <button class="btn b-prim" style="flex: 1; background: #25d366; color: white;" onclick="sharePayWhatsApp()">واتساب</button>
+        <button class="btn b-prim" style="flex: 1; background: #0284c7; color: white;" onclick="sendPaySMS()">رسالة SMS</button>
+        <button class="b-canc" style="flex: 1;" onclick="document.getElementById('paySuccessModal').classList.remove('active')">إغلاق</button>
+      </div>
+    </div>
+  </div>
+  <div id="homeScreen" class="screen">
+    <div class="dash-kpi-card no-print">
+      <div style="display:flex;align-items:center;justify-content:center;gap:6px;text-align:center;font-size:11.5px;color:#cbd5e1;">
+        <span id="dashTitle">📊 ملخص الشهر الحالي</span>
+        <span id="dashMonthBadge" style="display:none;background:rgba(255,255,255,0.14);padding:2px 8px;border-radius:999px;font-weight:700;color:#fde047;"></span>
+      </div>
+      <div class="dash-kpi-grid">
+        <div class="dash-kpi-item">
+          <span>إجمالي الساعات</span>
+          <strong id="dashKpiHours">00:00</strong>
+        </div>
+        <div class="dash-kpi-item">
+          <span id="dashRate">القيمة من</span>
+          <strong id="dashKpiIncome" style="color:#4ade80;">0 ر.ي</strong>
+        </div>
+        <div class="dash-kpi-item">
+          <span>الخرج</span>
+          <strong id="dashKpiNet" style="color:#f87171;">0 ر.ي</strong>
+        </div>
+      </div>
+      <div id="dashModes" class="no-print"><button type="button" data-m="day" class="on">يومي</button><button type="button" data-m="month">شهري</button><button type="button" data-m="year">سنوي</button></div>
+    </div>
+    <div class="g-menb no-print">
+      <div class="g-menu no-print">
+        <div class="m-card" onclick="goSch('partnersScreen')">
+          <div class="c-icon" style="background:linear-gradient(135deg,#22c55e,#16a34a);font-size:22px;">🤝</div>
+          <h3>أرباح موزعة</h3>
+        </div>
+        <div class="m-card" onclick="goSch('expensesScreen')">
+          <div class="c-icon" style="background:linear-gradient(135deg,#ef4444,#b91c1c);font-size:22px;">💸</div>
+          <h3>خرج المشروع</h3>
+        </div>
+        <div class="m-card" onclick="goSch('addIrrigationScreen')">
+          <div class="c-icon" style="background:linear-gradient(135deg,#f97316,#ea580c);font-size:22px;">💧</div>
+          <h3>عمليات السقو</h3>
+        </div>
+      </div>
+      <button type="button" id="recBtn" class="no-print" onclick="goSch('addClientScreen')">شركاء<br>رعية</button>
+    </div>
+  </div>
+  <div id="expensesScreen" class="screen">
+    <div id="expTop" class="no-print">
+      <input type="text" id="srchExp" placeholder="🔍 بحث في سجل الخرج..." oninput="rndExp()" style="background:#fff;">
+      <div id="expFlt">من <input type="date" id="exF" onchange="rndExp()"> إلى <input type="date" id="exT" onchange="rndExp()"> <button type="button" id="exPrint" aria-label="طباعة">🖨️</button></div>
+      <div class="exp-row exp-head"><span>التاريخ</span><span>المبلغ</span><span>بيان الخرج</span></div>
+    </div>
+    <div id="expCnt"></div>
+    <div id="expTot" class="no-print"></div>
+    <button type="button" id="expFab" class="no-print" aria-label="تسجيل خرج">+</button>
+  </div>
+  <div id="partnersScreen" class="screen">
+<div class="card" style="display:flex;gap:5px;align-items:center;">
+  <span>من</span><input type="date" id="shF" style="flex:1;min-width:0;"><span>إلى</span><input type="date" id="shT" style="flex:1;min-width:0;">
+  <button type="button" class="btn b-info" id="shPrint" style="width:auto;">🖨️</button>
+</div>
+<div id="shSum"></div>
+<button type="button" class="btn b-info" id="shSend" style="display:none;margin-top:8px;">📤 مشاركة ملف PDF</button>
+</div>
+  <div id="addClientScreen" class="screen">
+<button type="button" id="clntFab" class="no-print" aria-label="إضافة عميل" onclick="opnClntForm()">+</button>
+<button type="button" id="irrFab" class="no-print xfab" aria-label="سقو جديد" onclick="openIrrEntryModal()">💧</button>
+<button type="button" id="payFab" class="no-print xfab" aria-label="سداد" onclick="openPayBlank()">💵</button>
+    <div style="position: sticky; top: 46px; background: var(--bg); z-index: 85; padding-top: 4px; padding-bottom: 4px;" class="no-print">
+      <div class="f-card compact-form-card" style="margin-top:0;">
+        <div class="compact-row" style="margin-bottom:0;">
+          <input type="text" class="compact-inp" style="flex:1.6;text-align:center;" id="srchClnt" placeholder="بحث بالاسم أو الهاتف..." oninput="rndClnt()">
+          <button class="btn b-prim compact-action-btn" style="flex:1;" onclick="triggerAndroidPrint()">🖨️ طباعة</button>
+        </div>
+      </div>
+    </div>
+    <div class="c-prt-hdr">
+      <h2 id="clntPrTtl">قائمة عملاء وشركاء المشروع</h2>
+      <p id="clntPrSub"></p>
+    </div>
+    <div id="clntCnt" style="margin-top:6px;"></div>
+  </div>
+  <div id="addIrrigationScreen" class="screen">
+    <div style="position: sticky; top: 46px; background: var(--bg); z-index: 85; padding-top: 5px; padding-bottom: 3px;">
+      <div class="f-box no-print" style="margin-top:0; margin-bottom:4px; padding:0;">
+        <input type="text" id="srchIrr" placeholder="🔍 بحث في سجل السقو بالاسم أو التاريخ..." oninput="rndIrr()" style="background:#fff; padding:5px 8px; font-size:11.5px; height:28px;">
+      </div>
+      <div id="irrFlt" class="no-print">
+        <div>من <input type="date" id="irF"> إلى <input type="date" id="irT"> <button type="button" id="irPrint" aria-label="طباعة">🖨️</button></div>
+        <div id="irModes"><button type="button" data-m="day">يومي</button><button type="button" data-m="month">شهري</button><button type="button" data-m="year">سنوي</button></div>
+      </div>
+      <div class="irr-hdr-row no-print">
+        <div class="irr-hdr-cell" style="--w:39%; --flex:0 0 39%;">الاسم والتاريخ</div>
+        <div class="irr-hdr-cell" style="--w:15%; --flex:0 0 15%;">البداية</div>
+        <div class="irr-hdr-cell" style="--w:15%; --flex:0 0 15%;">النهاية</div>
+        <div class="irr-hdr-cell" style="--w:14%; --flex:0 0 14%;">الوقت</div>
+        <div class="irr-hdr-cell" style="--w:17%; --flex:0 0 17%;">القيمة</div>
+      </div>
+    </div>
+    <div id="irrCnt" class="no-print"></div>
+    <div id="irrTot" class="no-print"><span id="irrTotH"></span><span id="irrTotC"></span></div>
+    <div class="modal no-print" id="irrEntryModal" onclick="if(event.target===this) closeIrrEntryModal()">
+      <div class="m-cnt" style="max-width:430px; width:100%; max-height:88vh; overflow-y:auto;">
+        <div style="display:flex; align-items:center; justify-content:space-between; gap:10px; margin-bottom:10px;">
+          <h3 id="irrEntryModalTitle" style="margin:0; color:var(--p-hdr); font-size:17px;">💧 تسجيل سقو جديد</h3>
+          <button type="button" onclick="closeIrrEntryModal()" aria-label="إغلاق" style="border:0; background:#fee2e2; color:#991b1b; border-radius:9px; padding:6px 11px; font-weight:800;">✕</button>
+        </div>
+        <div class="f-card irr-compact-card" style="background:#fff;">
+          <input type="hidden" id="irrId"><input type="hidden" id="irrClntId">
+          <div style="display:flex; align-items:center; gap:8px;">
+            <div class="sel-trg" onclick="opnMod('irrigation')" style="flex:1; margin-bottom:0; padding:8px; font-size:13px;">
+              <span id="irrDsp">اختر العميل</span><span>▼</span>
+            </div>
+            <div style="display:flex; gap:10px; align-items:center; white-space:nowrap; flex-shrink:0;">
+              <label style="display:flex; align-items:center; gap:3px; font-weight:700; cursor:pointer; font-size:12px;">
+                <input type="radio" name="irrTypeOpt" value="sagwo" checked onclick="calcIrr()"> سقو
+              </label>
+              <label style="display:flex; align-items:center; gap:3px; font-weight:700; cursor:pointer; font-size:12px;">
+                <input type="radio" name="irrTypeOpt" value="freeTank" onclick="calcIrr()"> خزان
+              </label>
+            </div>
+          </div>
+        </div>
+        <div class="f-card irr-compact-card" style="background:#fff;">
+          <div class="irr-time-grid" style="display:grid; gap:4px; align-items:flex-end;">
+            <div class="i-grp" style="margin-bottom:0; text-align:center;">
+              <label style="font-size:10px; text-align:center; display:block; width:100%;">التاريخ</label>
+              <input type="date" id="irrDat" style="padding:6px 1px !important; font-size:13px !important; text-align:center; height:34px;">
+            </div>
+            <div class="i-grp" style="margin-bottom:0; text-align:center;">
+              <label onclick="openCustomTimePicker('irrSt')" style="font-size:10px; text-align:center; display:block; width:100%; cursor:pointer;">وقت البداية</label>
+              <input type="hidden" id="irrSt"><button type="button" id="irrStBtn" class="custom-time-trigger" onclick="openCustomTimePicker('irrSt')">--:--</button>
+            </div>
+            <div class="i-grp" style="margin-bottom:0; text-align:center;">
+              <label onclick="openCustomTimePicker('irrEn')" style="font-size:10px; text-align:center; display:block; width:100%; cursor:pointer;">وقت النهاية</label>
+              <input type="hidden" id="irrEn"><button type="button" id="irrEnBtn" class="custom-time-trigger" onclick="openCustomTimePicker('irrEn')">--:--</button>
+            </div>
+          </div>
+        </div>
+        <div class="f-card irr-compact-card" style="background:#fff; border:1px solid #cbd5e1;">
+          <div class="grid-3" id="irrSummaryGrid">
+            <div class="stat-box irr-compact-stat" style="background:#f8fafc; border-color:#cbd5e1;"><span>الوقت</span><strong id="irrHrs" style="color:#0284c7;">00:00</strong></div>
+            <div class="stat-box irr-compact-stat diesel-feature" style="background:#f8fafc; border-color:#cbd5e1;"><span>الديزل</span><strong id="cFuel" style="color:#0284c7;">0.00 لتر</strong></div>
+            <div class="stat-box irr-compact-stat" style="background:#f8fafc; border-color:#cbd5e1;"><span>التكلفة</span><strong id="cCost" style="color:#16a34a;">0 ر.ي</strong></div>
+          </div>
+        </div>
+        <div class="grid-2 no-print" style="margin-bottom:0;">
+          <button class="btn b-prim irr-compact-btn" onclick="svIrr()">✓ حفظ</button>
+          <button type="button" class="b-canc irr-compact-canc" onclick="cancelIrrEntry()">إلغاء</button>
+        </div>
+      </div>
+    </div>
+    <div id="customTimeModal" class="custom-time-overlay" aria-hidden="true" onclick="if(event.target===this)closeCustomTimePicker()">
+      <section class="custom-time-dialog" role="dialog" aria-modal="true" aria-labelledby="customTimeTitle">
+        <header class="custom-time-head"><span id="customTimeTitle">ضبط الوقت</span><span class="custom-time-clock">◷</span></header>
+        <p class="custom-time-hint">أدخل الساعة والدقيقة واضغط ص/م للتبديل</p>
+        <div class="ct-title">وقت البداية</div>
+        <div class="ct-row" dir="ltr">
+          <input id="customHour" type="number" inputmode="numeric" min="1" max="12" placeholder="ساعة" aria-label="ساعة وقت البداية">
+          <b>:</b>
+          <input id="customMinute" type="number" inputmode="numeric" min="0" max="59" placeholder="دقيقة" aria-label="دقيقة وقت البداية">
+          <div class="custom-period" role="group" aria-label="وقت البداية">
+            <button type="button" id="customAM" class="selected" onclick="toggleCustomPeriod(0)">ص</button>
+          </div>
+        </div>
+        <div class="ct-title">وقت النهاية</div>
+        <div class="ct-row" dir="ltr">
+          <input id="customHour2" type="number" inputmode="numeric" min="1" max="12" placeholder="ساعة" aria-label="ساعة وقت النهاية">
+          <b>:</b>
+          <input id="customMinute2" type="number" inputmode="numeric" min="0" max="59" placeholder="دقيقة" aria-label="دقيقة وقت النهاية">
+          <div class="custom-period" role="group" aria-label="وقت النهاية">
+            <button type="button" id="customAM2" class="selected" onclick="toggleCustomPeriod(1)">ص</button>
+          </div>
+        </div>
+        <div id="customTimeError" class="custom-time-error" aria-live="polite"></div>
+        <footer class="custom-time-actions">
+          <button type="button" onclick="closeCustomTimePicker()">إلغاء</button>
+          <button type="button" class="custom-time-confirm" onclick="confirmCustomTime()">تعيين الوقت</button>
+        </footer>
+      </section>
+    </div>
+  </div>
+  <div id="paymentsScreen" class="screen">
+    <div style="position: sticky; top: 46px; background: var(--bg); z-index: 85; padding-top: 5px; padding-bottom: 5px;" class="no-print">
+      <div class="f-card" style="margin-top:0; margin-bottom:6px;">
+        <input type="hidden" id="payId">
+        <input type="hidden" id="payClntId">
+        <input type="hidden" id="payPrtId">
+        <div style="display:none;">
+          <input type="radio" name="pTrg" value="client" checked onclick="togTrg('client')">
+          <input type="radio" name="pTrg" value="partner" onclick="togTrg('partner')">
+        </div>
+        <div class="i-grp" id="pClntGrp">
+          <div class="sel-trg" onclick="opnMod('payment')"><span id="payClntDsp">اختر العميل / الشريك</span><span>▼</span></div>
+        </div>
+        <div class="i-grp" id="pPrtGrp" style="display:none;">
+          <select id="payPrtSel" onchange="document.getElementById('payPrtId').value=this.value;"><option value="">اختر الشريك</option></select>
+        </div>
+        <div class="g-men">
+          <div class="i-grp diesel-feature" style="margin-bottom:0;flex:2;">
+            <select id="payKind" onchange="togglePaymentTypeFields()">
+              <option value="money">مبلغ مالي فقط</option>
+              <option value="diesel">كمية ديزل فقط</option>
+            </select>
+          </div>
+          <div class="i-grp" style="margin:0; gap:6px;flex:1;display:flex;align-items:center;justify-content:center;">
+            <label style="font-size: 12px; font-weight: 700; display: flex; align-items: center; gap: 3px;margin:0;"><input type="radio" name="pTyp" value="deposit" checked>سداد</label>
+            <label style="font-size: 12px; font-weight: 700; display: flex; align-items: center; gap: 3px;margin:0;"><input type="radio" name="pTyp" value="withdraw">سحب</label>
+          </div>
+          <div class="i-grp" style="margin:0;flex:1.2;">
+            <input type="date" id="payDat">
+          </div>
+        </div>
+        <div id="pSum" style="display:none;background:#f8fafc;border:1px dashed var(--p-main);border-radius:10px;padding:8px;margin-top:8px;margin-bottom:0;">
+          <div style="font-size:11px;color:var(--muted);">رصيد الحساب:</div>
+          <div id="pSumTxt" style="font-size:15px;font-weight:800;margin-top:2px;">0 ر.ي</div>
+        </div>
+      </div>
+      <div class="f-card" style="margin-top:0; margin-bottom:6px;">
+        <div class="grid-2" id="payFieldsGrid">
+          <div class="i-grp" id="grpAmt">
+            <label>المبلغ (ر.ي)</label><input type="number" id="pAmt" placeholder="0">
+          </div>
+          <div class="i-grp diesel-feature" id="grpFl" style="display:none;">
+            <label>الديزل (لتر)</label><input type="number" id="pFl" placeholder="0">
+          </div>
+        </div>
+        <div class="i-grp" style="margin-bottom:0;">
+          <textarea id="pNot" rows="1" placeholder="ملاحظات"></textarea>
+        </div>
+      </div>
+      <div class="grid-2" style="margin-bottom: 0;">
+        <button class="btn b-prim" onclick="svPay()">➕ حفظ العملية</button>
+        <button class="b-canc" onclick="rstPay()">إلغاء</button>
+      </div>
+    </div>
+    <div class="f-box no-print" style="margin-top:10px;padding:7px;">
+      <input type="text" id="srchPay" placeholder="🔍 بحث في سجل العمليات بالاسم أو الملاحظات..." oninput="rndPay()" style="background:#fff;">
+    </div>
+    <div style="font-size:13.5px;font-weight:800;color:var(--p-hdr);margin:8px 0 6px;">سجل العمليات والدفعات</div>
+    <div id="payCnt"></div>
+  </div>
+  <div id="settingsScreen" class="screen">
+    <div class="s-hdr no-print" style="display:flex; align-items:center; gap:8px; margin-bottom:12px;">
+      <span style="font-size:22px; background:#e0f2fe; padding:8px; border-radius:12px;">⚙️</span>
+      <div>
+        <h2 style="font-size:17px; font-weight:800; color:var(--p-hdr); margin:0;">إعدادات النظام</h2>
+        <p style="font-size:11px; color:var(--muted); margin:2px 0 0 0;">إدارة المشروع، الديزل، والنسخ الاحتياطي</p>
+      </div>
+    </div>
+    <div class="f-card no-print">
+      <div style="font-weight:800; font-size:13px; color:#0284c7; margin-bottom:10px; display:flex; align-items:center; gap:6px;">
+        <span>🏢</span> معلومات المشروع والمالك
+      </div>
+      <div class="settings-three-grid" style="margin-bottom:10px;">
+        <div class="i-grp" style="margin-bottom:0;"><label style="font-size:10px;font-weight:700;color:#475569;">اسم المشروع *</label><input type="text" id="cfgPrj" placeholder="اسم المشروع"></div>
+        <div class="i-grp" style="margin-bottom:0;"><label style="font-size:10px;font-weight:700;color:#475569;">اسم المالك</label><input type="text" id="cfgOwn" placeholder="اسم المالك"></div>
+        <div class="i-grp" style="margin-bottom:0;"><label style="font-size:10px;font-weight:700;color:#475569;">رقم الهاتف</label><input type="tel" id="cfgPho" placeholder="77xxxxxxx"></div>
+      </div>
+      <button class="btn b-prim" onclick="svCfgPrj()">💾 حفظ بيانات المشروع</button>
+    </div>
+    <div class="f-card no-print">
+      <div style="font-weight:800; font-size:13px; color:#16a34a; margin-bottom:10px; display:flex; align-items:center; gap:6px;">
+        <span>💰</span> تسعير التشغيل ونظام الديزل
+      </div>
+      <div class="settings-two-grid" style="margin-bottom:10px;">
+        <div class="perm-row" style="background:#f0fdf4;border-color:#bbf7d0;margin:0;padding:9px;">
+          <div class="perm-row-info"><span class="perm-row-title" style="font-size:11px;">⛽ تفعيل نظام الديزل</span><span class="perm-row-sub">إظهار حقول وتقارير الديزل</span></div>
+          <label class="switch-lbl"><input type="checkbox" id="cfgEnableDiesel" onchange="toggleDieselConfigInstant()"><span class="switch-slider"></span></label>
+        </div>
+        <div class="perm-row" style="background:#eff6ff;border-color:#bfdbfe;margin:0;padding:9px;">
+          <div class="perm-row-info"><span class="perm-row-title" style="font-size:11px;">🚰 الخزانات مجانية</span><span class="perm-row-sub">عند التفعيل تصبح قيمة ساعة الخزان صفراً</span></div>
+          <label class="switch-lbl"><input type="checkbox" id="cfgFreeTank" onchange="toggleFreeTankConfigInstant()"><span class="switch-slider"></span></label>
+        </div>
+      </div>
+      <div class="settings-two-grid" style="margin-bottom:10px;">
+        <div class="i-grp" style="margin-bottom:0;"><label style="font-size:10px;font-weight:700;color:#475569;">سعر الساعة (ر.ي)</label><input type="number" id="cfgPrc" placeholder="0.00"></div>
+        <div class="i-grp" style="margin-bottom:0;"><label style="font-size:10px;font-weight:700;color:#475569;">أجرة العامل للساعة (ر.ي)</label><input type="number" id="cfgLab" placeholder="0.00" step="0.01"></div>
+      </div>
+      <div class="perm-row" style="background:#fef2f2;border-color:#fecaca;margin:0 0 10px;padding:9px;">
+        <div class="perm-row-info"><span class="perm-row-title" style="font-size:11px;">🔴 إظهار فترات الانطفاء</span><span class="perm-row-sub">صفوف «طافية» في سجل السقو وطباعته</span></div>
+        <label class="switch-lbl"><input type="checkbox" id="cfgShowGaps" onchange="toggleShowGaps()"><span class="switch-slider"></span></label>
+      </div>
+      <button class="btn b-succ" onclick="svCfgPrc()">💾 حفظ التسعير وإعدادات الديزل</button>
+    </div>
+    <div class="f-card no-print">
+      <div style="font-weight:800;font-size:13px;color:#0f172a;margin-bottom:10px;display:flex;align-items:center;gap:6px;"><span>🔐</span> حماية البرنامج والنسخ الاحتياطي</div>
+      <div class="settings-two-grid" style="margin-bottom:10px;">
+        <div class="perm-row" style="background:#eff6ff;border-color:#bfdbfe;margin:0;">
+          <div class="perm-row-info"><span class="perm-row-title">🔒 تفعيل كلمة المرور</span><span class="perm-row-sub">حماية الدخول بكلمة مرور</span></div>
+          <label class="switch-lbl"><input type="checkbox" id="cfgEnableAppPassword" onchange="toggleAppPasswordField()"><span class="switch-slider"></span></label>
+        </div>
+        <div class="perm-row" style="background:#f0fdf4;border-color:#bbf7d0;margin:0;">
+          <div class="perm-row-info"><span class="perm-row-title">👆 تفعيل البصمة</span><span class="perm-row-sub">بصمة أو قفل الجهاز المدعوم</span></div>
+          <label class="switch-lbl"><input type="checkbox" id="cfgEnableBiometric" onchange="toggleBiometricSetting()"><span class="switch-slider"></span></label>
+        </div>
+      </div>
+      <div class="i-grp" id="cfgAppPasswordWrap" style="display:none;margin-bottom:10px;">
+        <label style="text-align:right;">كلمة مرور البرنامج (أرقام فقط)</label>
+        <input type="password" id="cfgAppPassword" inputmode="numeric" pattern="[0-9]*" oninput="enforceNumericOnly(this)" placeholder="أدخل كلمة مرور من 4 أرقام فأكثر">
+      </div>
+      <button class="btn b-info" style="margin-bottom:12px;" id="cfgPassBtn" onclick="saveAppPasswordSettings()">🔑 حفظ كلمة المرور</button>
+      <div style="border-top:1px dashed var(--border); padding-top:10px;">
+        <div style="font-size:11.5px; font-weight:800; color:#475569; margin-bottom:6px;">📦 النسخ الاحتياطي واستعادة البيانات (JSON):</div>
+        <div class="grid-2">
+          <button class="btn b-succ" style="font-size:12px;" onclick="exportBackupJSON()">📤 تصدير نسخة احتياطية</button>
+          <button type="button" class="btn b-canc" style="font-size:12px;margin:0;" onclick="pickBackupFile()">📥 استعادة نسخة</button>
+          <input type="file" id="importBackupInput" accept=".json,.txt,application/json,text/plain" style="display:none;" onchange="importBackupJSON(event)">
+        </div>
+        <button class="btn b-info" style="margin-top:8px;font-size:12px;" onclick="backupToDrive()">☁️ النسخ الاحتياطي مع Google Drive</button>
+      </div>
+    </div>
+    <div class="f-card no-print" style="background:#fff5f5; border:1px solid #fecaca; margin-bottom:20px;">
+      <div style="font-weight:800; font-size:13px; color:#dc2626; margin-bottom:10px; display:flex; align-items:center; gap:6px;">
+        <span>⚠️</span> منطقة الخطر (حذف وتصفير البيانات)
+      </div>
+      <div style="display:flex; flex-direction:column; gap:6px;">
+        <button class="btn" style="background:#fee2e2; color:#991b1b; border:1px solid #fca5a5; font-size:12px; padding:8px;" onclick="dlPrtAll()">🗑️ مسح كافة الشركاء</button>
+        <button class="btn" style="background:#fee2e2; color:#991b1b; border:1px solid #fca5a5; font-size:12px; padding:8px;" onclick="dlClntAll()">🗑️ مسح كافة العملاء</button>
+        <button class="btn" style="background:#fee2e2; color:#991b1b; border:1px solid #fca5a5; font-size:12px; padding:8px;" onclick="dlIrrAll()">🗑️ مسح عمليات السقو</button>
+        <button class="btn" style="background:#fee2e2; color:#991b1b; border:1px solid #fca5a5; font-size:12px; padding:8px;" onclick="dlPayAll()">🗑️ مسح كافة المسلمات</button>
+        <button class="btn" style="background:#fee2e2; color:#991b1b; border:1px solid #fca5a5; font-size:12px; padding:8px;" onclick="dlExpAll()">🗑️ مسح كافة الخرج</button>
+        <button class="btn" style="background:#dc2626; color:#fff; font-size:12px; font-weight:800; padding:10px; margin-top:4px;" onclick="rstSys()">💣 تهيئة النظام بالكامل</button>
+      </div>
+    </div>
+    <div class="f-card no-print" style="margin-bottom:20px;">
+      <div style="font-weight:800;font-size:13px;margin-bottom:8px;">📜 فترة الترخيص</div>
+      <div id="licInfo" style="font-size:13px;font-weight:700;line-height:2;"></div>
+    </div>
+  </div>
+  <div class="modal no-print" id="authModal" style="z-index:400;">
+  <div class="m-cnt" dir="rtl" style="max-width:300px;gap:8px;text-align:center;">
+    <strong id="authTitle"></strong>
+    <input type="password" id="authPass" inputmode="numeric" placeholder="كلمة المرور">
+    <button type="button" class="btn b-prim" id="authOk">تأكيد</button>
+    <button type="button" class="btn b-succ" id="authBio">👆 بالبصمة</button>
+    <button type="button" class="b-canc" id="authNo">إلغاء</button>
+  </div>
+</div>
+  <div class="float-btn no-print" id="floatingIrrBtn" onclick="goSch('addIrrigationScreen'); openIrrEntryModal()"><span>سقو جديد</span><span>💧</span></div>
+<div class="modal no-print" id="clntActModal" onclick="if(event.target===this)this.classList.remove('active')">
+  <div class="m-cnt" dir="rtl">
+    <strong id="clntActNam" style="text-align:center;display:block;font-size:18px;margin-bottom:10px;"></strong>
+    <div class="grid-2" style="gap:8px;grid-template-columns:repeat(2,1fr);">
+      <button type="button" class="btn b-info" id="clntActEdit">✏️ تعديل</button>
+      <button type="button" class="btn b-dang" id="clntActDel">🗑️ حذف</button>
+    </div>
+  </div>
+</div>
+<div class="modal no-print" id="clntSortModal" onclick="if(event.target===this)this.classList.remove('active')">
+  <div class="m-cnt" dir="rtl">
+    <strong style="text-align:center;">فرز وعرض الرعية</strong>
+    <div class="r-list" style="max-height:60vh;">
+      <div class="r-item" data-s="">الترتيب الأصلي (الكل)</div>
+      <div class="r-item" data-s="max">المبلغ: الأكبر أولاً</div>
+      <div class="r-item" data-s="min">المبلغ: الأقل أولاً</div>
+      <div class="r-item" data-s="az">الحروف: تصاعدي (أ ← ي)</div>
+      <div class="r-item" data-s="za">الحروف: تنازلي (ي ← أ)</div>
+      <div class="r-item" data-s="for">الذين لهم فقط</div>
+      <div class="r-item" data-s="against">الذين عليهم فقط</div>
+    </div>
+  </div>
+</div>
+<div class="modal no-print" id="addChoiceModal" onclick="if(event.target===this)this.classList.remove('active')">
+  <div class="m-cnt" dir="rtl" style="max-width:300px;">
+    <strong id="addChoiceNam" style="text-align:center;display:block;font-size:17px;margin-bottom:10px;"></strong>
+    <div class="grid-2" style="gap:8px;margin:0;">
+      <button type="button" class="btn b-info" id="addChoiceIrr">💧 سقو</button>
+      <button type="button" class="btn b-succ" id="addChoicePay">💳 سداد</button>
+    </div>
+  </div>
+</div>
+<div class="modal no-print" id="payEntryModal" style="z-index:310;" onclick="if(event.target===this)rstPay()">
+  <div class="m-cnt" dir="rtl" style="max-width:430px;max-height:88vh;overflow-y:auto;box-sizing:border-box;">
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;">
+      <h3 style="margin:0;color:var(--p-hdr);font-size:17px;">💳 تسجيل دفعة</h3>
+      <button type="button" onclick="rstPay()" aria-label="إغلاق" style="border:0;background:#fee2e2;color:#991b1b;border-radius:9px;padding:6px 11px;font-weight:800;">✕</button>
+    </div>
+    <div id="payEntryBody"></div>
+  </div>
+</div>
+<div id="shPrev" style="position:fixed;inset:0;z-index:305;background:#fff;flex-direction:column;direction:rtl;">
+  <div class="ldg-bar"><button type="button" id="shClose">✕</button><strong>معاينة</strong><button type="button" id="shDo">🖨️ طباعة / حفظ</button></div>
+  <div style="flex:1;overflow:auto;"><div id="shDoc" style="padding:8px;"></div></div>
+</div>
+<div class="modal no-print" id="delOptModal" onclick="if(event.target===this)this.classList.remove('active')">
+  <div class="m-cnt" dir="rtl" style="max-width:320px;display:flex;flex-direction:column;gap:8px;text-align:center;">
+    <strong id="delOptName"></strong>
+    <button type="button" class="btn b-dang" data-del="account">❌ حذف الحساب نهائياً</button>
+    <button type="button" class="btn b-dang" data-del="all">🗂️ حذف جميع سجلات العميل</button>
+    <button type="button" class="btn b-info" data-del="irr">💧 حذف سجلات السقو</button>
+    <button type="button" class="btn b-info" data-del="pay">💵 حذف سجلات المسلمات</button>
+    <button type="button" class="btn b-info" data-del="wd">💸 حذف سجلات السحبيات</button>
+  </div>
+</div>
+<div id="ldg">
+  <div id="ldgFilter">من <input type="date" id="ldgF" onchange="ledgerFilter()"> إلى <input type="date" id="ldgT" onchange="ledgerFilter()"></div>
+  <div class="ldg-bar"><button type="button" onclick="closeLedger()">➜</button><strong id="ldgNam"></strong><button type="button" onclick="document.getElementById('ldgPrtModal').classList.add('active')">🖨️ طباعة</button></div>
+  <div class="ldg-row ldg-head"><span>التاريخ</span><span>المبلغ</span><span>التفاصيل</span><span></span><span>الرصيد</span></div>
+  <div id="ldgBody"></div>
+  <div class="ldg-foot"><div><span id="ldgDeb"></span><span id="ldgCrd"></span></div><span id="ldgNet"></span></div>
+</div>
+<div id="ldgPrev">
+  <div class="ldg-bar"><button type="button" onclick="this.closest('#ldgPrev').classList.remove('on');document.body.classList.remove('ldg-printing')">✕</button><strong>معاينة</strong><button type="button" onclick="ledgerSave()">🖨️ طباعة / حفظ</button></div>
+  <div id="ldgDates" class="no-print">من <input type="date" id="ldgFrom" onchange="ledgerPreview()"> إلى <input type="date" id="ldgTo" onchange="ledgerPreview()"></div>
+  <div id="ldgPaper"><div id="ldgDoc" dir="rtl"></div></div>
+</div>
+<div class="modal no-print" id="ldgPrtModal" onclick="this.classList.remove('active')">
+  <div class="m-cnt" dir="rtl" style="max-width:300px;display:flex;flex-direction:column;gap:8px;">
+    <button type="button" class="btn b-info" onclick="ledgerPreview()">👁️ طباعة ومعاينة</button>
+    <button type="button" class="btn b-succ" onclick="ledgerShare()">🟢 مشاركة واتس</button>
+    <button type="button" class="btn b-info" onclick="ledgerSave()">💾 حفظ PDF</button>
+  </div>
+</div>
+<div class="modal no-print" id="ldgSendModal" style="z-index:320" onclick="if(event.target===this)this.classList.remove('active')">
+  <div class="m-cnt" dir="rtl" style="max-width:300px;display:flex;flex-direction:column;gap:8px;text-align:center;">
+    <strong>تم تجهيز الملف</strong>
+    <small id="ldgSendNote"></small>
+    <button type="button" class="btn b-succ" id="ldgSendFile">📎 مشاركة ملف PDF</button>
+    <button type="button" class="btn b-info" id="ldgSendChat">💬 فتح واتساب العميل</button>
+  </div>
+</div>
+<div class="modal no-print" id="ldgOpModal" onclick="if(event.target===this)this.classList.remove('active')">
+  <div class="m-cnt" dir="rtl" style="max-width:300px;display:flex;flex-direction:column;gap:8px;">
+    <button type="button" class="btn b-info" id="ldgOpEdit">✏️ تعديل العملية</button>
+    <button type="button" class="btn b-dang" id="ldgOpDel">🗑️ حذف العملية</button>
+  </div>
+</div>
+<div id="irrPrev" style="position:fixed;inset:0;z-index:305;background:#fff;flex-direction:column;direction:rtl;">
+  <div class="ldg-bar"><button type="button" id="irClose">✕</button><strong>معاينة</strong><button type="button" id="irDo">🖨️ طباعة / حفظ</button></div>
+  <div style="flex:1;overflow:auto;"><div id="irDoc" style="padding:8px;"></div></div>
+</div>
+<div id="expPrev" style="position:fixed;inset:0;z-index:305;background:#fff;flex-direction:column;direction:rtl;">
+  <div class="ldg-bar"><button type="button" id="exClose">✕</button><strong>معاينة</strong><button type="button" id="exDo">🖨️ طباعة / حفظ</button></div>
+  <div style="flex:1;overflow:auto;"><div id="exDoc" style="padding:8px;"></div></div>
+</div>
+<div class="modal no-print" id="expModal" style="z-index:310;">
+  <div class="m-cnt" dir="rtl" style="max-width:420px;">
+    <div class="s-hdr"><span>💸</span><span>تسجيل خرج المشروع</span></div>
+    <input type="hidden" id="expId">
+    <div class="g-men"><input type="number" id="expAmt" placeholder="مبلغ الخرج"><input type="date" id="expDat"></div>
+    <textarea id="expNam" rows="1" placeholder="بيان الخرج"></textarea>
+    <div class="grid-2" style="margin:8px 0 0;gap:8px;">
+      <button type="button" class="btn b-prim" onclick="svExp()">💾 حفظ</button>
+      <button type="button" class="b-canc" id="expCancel">إلغاء</button>
+    </div>
+  </div>
+</div>
+<div class="modal no-print" id="expOpModal">
+  <div class="m-cnt" dir="rtl" style="max-width:300px;display:flex;flex-direction:column;gap:8px;text-align:center;">
+    <strong id="expOpName"></strong>
+    <button type="button" class="btn b-info" id="expOpEdit">✏️ تعديل</button>
+    <button type="button" class="btn b-dang" id="expOpDel">🗑️ حذف</button>
+  </div>
+</div>
+<div id="staffScreen" class="screen">
+  <h2 style="font-size:17px;color:var(--p-hdr);text-align:center;margin-bottom:10px;">أجرة المدير والعامل</h2>
+  <div id="sfList"></div>
+  <button type="button" id="staffFab" aria-label="إضافة اسم">+</button>
+</div>
+<div id="staffLedger" class="screen">
+  <div id="sfTop">
+    <div class="bar"><button type="button" id="sfBack">➜</button><span id="sfName" style="flex:1;text-align:center;font-size:16px"></span><button type="button" id="sfEditP">✏️</button><button type="button" id="sfPrint">🖨️</button></div>
+    <div class="bar">من <input type="date" id="sfF"> إلى <input type="date" id="sfT"></div>
+    <div class="sf-row head"><span>التاريخ</span><span>التفاصيل</span><span>له</span><span>عليه</span></div>
+  </div>
+  <div id="sfRows"></div>
+  <div id="sfTot"></div>
+</div>
+<div class="modal no-print" id="sfPersonModal" style="z-index:310">
+  <div class="m-cnt sf-form" dir="rtl">
+    <input type="text" id="sfNam" placeholder="اسم العميل">
+    <div class="two"><input type="tel" id="sfPhn" placeholder="الهاتف" maxlength="9" oninput="enforceNumericOnly(this)"><input type="number" id="sfRate" placeholder="أجرة الساعة"></div>
+    <div class="two"><input type="number" id="sfPrevAmt" placeholder="الرصيد السابق"><select id="sfPrevDir"><option value="for">له</option><option value="against">عليه</option></select></div>
+    <label style="font-size:12px;font-weight:700">تبدأ الأجرة من<input type="date" id="sfStart"></label>
+    <div class="two"><button type="button" class="btn b-prim" id="sfSaveP">💾 حفظ</button><button type="button" class="b-canc" data-x>إلغاء</button></div>
+    <button type="button" class="btn b-dang" id="sfDelP">🗑️ حذف الاسم</button>
+  </div>
+</div>
+<div class="modal no-print" id="sfOpModal" style="z-index:310">
+  <div class="m-cnt sf-form" dir="rtl">
+    <strong id="sfOpTitle" style="text-align:center"></strong>
+    <div class="two"><input type="number" id="sfAmt" placeholder="المبلغ" style="flex:2"><select id="sfDir"><option value="against">عليه</option><option value="for">له</option></select></div>
+    <input type="date" id="sfDate">
+    <input type="text" id="sfNote" placeholder="ملاحظة">
+    <div class="two"><button type="button" class="btn b-prim" id="sfSaveO">💾 حفظ</button><button type="button" class="b-canc" data-x>إلغاء</button></div>
+    <button type="button" class="btn b-dang" id="sfDelO">🗑️ حذف العملية</button>
+  </div>
+</div>
+<div id="sfPrev" dir="rtl">
+  <div class="ldg-bar"><button type="button" id="sfClose">✕</button><strong>معاينة</strong><button type="button" id="sfDo">🖨️ طباعة / حفظ</button></div>
+  <div style="flex:1;overflow:auto"><div id="sfDoc" style="padding:8px"></div></div>
+</div>
+<div id="licenseGate">
+ <div class="lg-card">
+  <div class="lg-icon">🔐</div>
+  <h2>ترخيص نظام إدارة التسقية</h2>
+  <p class="lg-sub" id="lgMessage">انتهت الفترة التجريبية المجانية. أرسل سيريال جهازك للحصول على مفتاح الترخيص.</p>
+  <span class="lg-label">السيريال الخاص بهذا الجهاز</span>
+  <div class="lg-serial-wrap"><div class="lg-serial" id="lgSerial"></div><button type="button" class="lg-copy" id="lgCopy">📋 نسخ السيريال</button></div>
+  <button type="button" class="lg-wa" id="lgWhatsApp">🟢 مشاركة السيريال عبر واتساب</button>
+  <span class="lg-label" for="lgKey">مفتاح الترخيص</span>
+  <input id="lgKey" type="text" autocomplete="off" placeholder="أدخل مفتاح الترخيص هنا">
+  <div class="lg-error" id="lgError"></div>
+  <button type="button" class="lg-activate" id="lgActivate">🔓 تفعيل البرنامج والدخول</button>
+  <p class="lg-foot">يتم ربط مفتاح الترخيص بسيريال هذا الجهاز.</p>
+ </div>
+</div>
+<div id="licenseWelcome" role="status" aria-live="polite"><div class="lw-icon">🎉</div><h3>تم الترخيص بنجاح</h3><p id="licenseWelcomeText"></p></div>
+<script src="app.js"></script>
+<script>if("serviceWorker" in navigator){window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(()=>{}));}</script>
+</body>
+</html>
